@@ -1,4 +1,4 @@
-"""Photo Story 1.1 - page editing and local A1111 rendering."""
+"""Photo Story 1.2 - page editing and local A1111 rendering."""
 import hashlib
 import json
 import re
@@ -6,7 +6,7 @@ import secrets
 import time
 from pathlib import Path
 
-from . import assembler, comic_engine, generation_engine
+from . import assembler, comic_engine, generation_engine, story_progress
 from .prompt_builder import get_shot_token
 
 PROFILES = {
@@ -15,8 +15,8 @@ PROFILES = {
     "Qualität": (1024, 1280, 30, 6, True, False),
 }
 SLOTS = 4
-FIELDS = ("scene", "shot", "dialogue", "caption", "seed", "seed_lock", "locked")
-DEFAULTS = ("", "medium", "", "", -1, False, False)
+FIELDS = ("scene", "shot", "dialogue", "caption", "seed", "seed_lock", "locked", "dialogue_anchor", "bubble_max", "dialogue_font_size", "show_bubble")
+DEFAULTS = ("", "medium", "", "", -1, False, False, "auto", 45, 32, True)
 
 
 def options():
@@ -89,6 +89,9 @@ def sync(data, index, values, layouts):
         p = panels[i]
         p.setdefault("id", f"p{index+1:02d}{i+1:02d}")
         p.update(zip(FIELDS, rest[i*len(FIELDS):(i+1)*len(FIELDS)]))
+        p["compact_speech"] = True
+        if p.get("dialogue_anchor") == "auto":
+            p.pop("dialogue_anchor", None)
         p["seed"] = int(p["seed"] if p["seed"] is not None else -1)
         if not -1 <= p["seed"] <= 4294967295:
             raise ValueError("Seed muss zwischen -1 und 4294967295 liegen")
@@ -102,7 +105,14 @@ def folder(data):
 def preview(data, panel):
     tag = comic_engine.make_title_tag(data["title"])
     # Do not expose arbitrary files from imported reuse paths in the editor.
-    return assembler.find_script_panel_image({"id": panel["id"]}, [str(folder(data))], tag)
+    path = assembler.find_script_panel_image({"id": panel["id"]}, [str(folder(data))], tag)
+    if not path or not panel.get("show_bubble", True):
+        return path
+    from PIL import Image
+    with Image.open(path) as source:
+        image = source.convert("RGBA")
+    assembler.render_panel_lettering(image, panel)
+    return image
 
 
 def attach_ad(p):
@@ -181,7 +191,12 @@ def generate(data, index, target, reroll, progress):
                 if seed == -1 or (reroll and not p.get("seed_lock")):
                     seed = secrets.randbelow(2**32)
                 generation_engine.torch_gc()
-                render(data, p, seed)
+                pi, qi = next((pi, qi) for pi, qi, item, _ in comic_engine.iter_panels(data) if item is p)
+                story_progress.start(pi+1, qi+1, n+1, len(jobs))
+                try:
+                    render(data, p, seed)
+                finally:
+                    story_progress.clear()
                 p["seed"] = seed
             progress(1, desc="Fertig")
             return f"Fertig: {len(jobs)} in {time.monotonic()-start:.1f} s | {folder(data)}"
@@ -215,7 +230,7 @@ def build(layouts, shots):
     with gr.Row():
         title = gr.Textbox(label="Story-Titel | bestimmt den Ausgabeordner", value="Story_" + time.strftime("%y%m%d_%H%M%S"))
         layout = gr.Dropdown(list(layouts), value="grid_2x2", label="Layout", interactive=True)
-        page_info = gr.Textbox(label="Seite", value="1 / 1", interactive=False)
+        page_info = gr.Textbox(label="Seite", elem_id="ps_page", value="1 / 1", interactive=False)
     index = gr.State(0)
     revision = gr.State("")
     with gr.Row():
@@ -267,7 +282,8 @@ def build(layouts, shots):
     gr.Markdown("Generieren, Blättern und Zusammenstellen übernehmen die Eingaben ins Comic-Drehbuch. "
                 "Vor dem Wechsel zum Font Editor Änderungen übernehmen. Zum Speichern Comic > Save Script verwenden.")
     status = gr.Textbox(label="Status", interactive=False)
-    groups, images, jobs = [], [], []
+    gr.HTML("<span></span>", elem_id="ps_meter_0")
+    groups, images, jobs, previews = [], [], [], []
     for i in range(4):
         with gr.Accordion(f"Panel {i+1}", open=True) as group:
             groups.append(group)
@@ -283,16 +299,25 @@ def build(layouts, shots):
                         seed_lock = gr.Checkbox(label="Seed sperren", value=False)
                         lock = gr.Checkbox(label="Bild sperren", value=False)
                     with gr.Row():
-                        jobs.append((gr.Button("Generate", variant="primary"), i, False))
-                        jobs.append((gr.Button("Regenerate"), i, True))
-                    fields.extend([scene, shot, dialogue, caption, seed, seed_lock, lock])
+                        anchor = gr.Dropdown(["auto", *assembler.text_styles.ANCHORS], value="auto",
+                                             interactive=True, label="Sprechblase")
+                        maximum = gr.Slider(25, 65, value=45, step=1, label="Blasenbreite bis (%)")
+                        font_size = gr.Slider(16, 64, value=32, step=1, label="Schriftgröße")
+                    with gr.Row():
+                        show = gr.Checkbox(value=True, label="Text in Vorschau")
+                        previews.append(gr.Button("Vorschau aktualisieren"))
+                    with gr.Row():
+                        jobs.append((gr.Button("Generate", variant="primary", elem_id=f"ps_render_gen{i}"), i, False))
+                        jobs.append((gr.Button("Regenerate", elem_id=f"ps_render_new{i}"), i, True))
+                    fields.extend([scene, shot, dialogue, caption, seed, seed_lock, lock, anchor, maximum, font_size, show])
                 with gr.Column(scale=2):
+                    gr.HTML("<span></span>", elem_id=f"ps_meter_{i+1}")
                     images.append(gr.Image(label=f"Bild {i+1}", type="pil", interactive=False, height=320))
     def visibility(key):
         return [gr.update(visible=i < layouts.get(key, 1)) for i in range(4)]
     layout.change(visibility, inputs=[layout], outputs=groups, queue=False)
     with gr.Row():
-        all_btn = gr.Button("Generate Panels | Alle freien Bilder", variant="primary")
+        all_btn = gr.Button("Generate Panels | Alle freien Bilder", elem_id="ps_render_all", variant="primary")
         stop = gr.Button("Stop")
         assemble = gr.Button("Assemble Pages | Mit Sprechblasen")
     pages = gr.Gallery(label="Fertige Seiten", columns=2)
@@ -323,7 +348,7 @@ def build(layouts, shots):
                         if (last and last != digest(raw)) or (not last and data["pages"]):
                             raise ValueError("Zuerst 'Aus Comic laden' wählen.")
                         data = sync(data, pos, values, layouts)
-                        data["photo_story"] = "1.1"
+                        data["photo_story"] = "1.2"
                     message = "Drehbuch aktualisiert"
                     gallery = gr.update()
                     if kind == "new":
@@ -365,8 +390,13 @@ def build(layouts, shots):
         for button, kind in [(previous, "prev"), (following, "next"), (append, "new"),
                              (load, "load"), (save, "sync"), (assemble, "assemble"),
                              (all_btn, "render")]:
-            button.click(action(kind), inputs=inputs, outputs=outputs)
+            event = button.click(action(kind), inputs=inputs, outputs=outputs, show_progress="hidden")
+            if kind == "render":
+                event.then(None, _js="() => {window.photoStoryDone?.(); return []}", queue=False)
         for button, target, reroll in jobs:
-            button.click(action("render", target, reroll), inputs=inputs, outputs=outputs)
+            event = button.click(action("render", target, reroll), inputs=inputs, outputs=outputs, show_progress="hidden")
+            event.then(None, _js="() => {window.photoStoryDone?.(); return []}", queue=False)
+        for button in previews:
+            button.click(action("sync"), inputs=inputs, outputs=outputs, show_progress="hidden")
         stop.click(stop_fn, outputs=[status], queue=False)
     return wire

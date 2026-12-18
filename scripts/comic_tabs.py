@@ -37,3 +37,6 @@ def on_ui_tabs():
 
 
 script_callbacks.on_ui_tabs(on_ui_tabs)
+
+from comic import story_progress
+script_callbacks.on_app_started(story_progress.register)

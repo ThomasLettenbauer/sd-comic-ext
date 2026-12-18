@@ -9,7 +9,7 @@ class PhotoStoryTests(unittest.TestCase):
         self.fields += [True, "Anna", -0.65, "anna", False, "Unused", 2, "ignored"]
         self.fields += [True, None, 1, ""] * 2
         for i in range(4):
-            self.fields += [f"Cafe {i}", "medium", "Hallo", "", -1, False, False]
+            self.fields += [f"Cafe {i}", "medium", "Hallo", "", -1, False, False, "auto", 45, 32, True]
         self.data = ps.sync(ps.unpack(""), 0, self.fields, self.layouts)
 
     def test_roundtrip(self):
@@ -26,7 +26,8 @@ class PhotoStoryTests(unittest.TestCase):
     def test_keep_lettering(self):
         panel = self.data["pages"][0]["panels"][0]
         panel["dialogue_anchor"] = "top-left"
-        ps.sync(self.data, 0, self.fields, self.layouts)
+        loaded = ps.page_values(self.data, 0)
+        ps.sync(self.data, 0, loaded, self.layouts)
         self.assertEqual(panel["dialogue_anchor"], "top-left")
 
     def test_no_silent_removal(self):

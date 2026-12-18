@@ -1,6 +1,14 @@
-# SD Comic Ext - Photo Story 1.1
+# SD Comic Ext - Photo Story 1.2
 
-Im Tab **Comic Generator > Photo Story 1.1** pro Geschichte einen eigenen kurzen Titel wählen. Die ersten 20 Zeichen bestimmen den Ausgabeordner. Unterschiedliche Geschichten brauchen unterschiedliche Ordner.
+## Neu in Version 1.2
+
+Nach dem Update A1111 komplett neu starten und das Browserfenster neu laden. Vorher ungespeicherte Drehbücher sichern.
+
+- Photo Story zeigt den aktuellen Sampling-Schritt über der aktiven Bildvorschau und in einer gemeinsamen Anzeige. Bei Hires.fix und ADetailer kann ein weiterer Durchlauf beginnen. Die Prozentzahl gilt für den laufenden Durchlauf. Die Anzeige benötigt das lokale A1111-JavaScript.
+- Dialogue eintragen und Vorschau aktualisieren wählen. Das Originalbild bleibt unverändert. Text in Vorschau blendet die Beschriftung beim nächsten Aktualisieren ein oder aus. Assemble Pages berücksichtigt die Texte immer.
+- Normale Sprechblasen passen sich dem Text an. Auto bevorzugt Bereiche mit wenig Kontrast und Kanten. Es gibt keine Gesichtserkennung. Bei Bedarf eine der neun Positionen wählen, Breite und Schriftgröße anpassen. Zuschnitt und Position können beim Seitenexport von der Einzelansicht abweichen. Andere Stile, Drehungen und manuelle Verschiebungen verwenden den klassischen Renderer.
+
+Im Tab **Comic Generator > Photo Story 1.2** pro Geschichte einen eigenen kurzen Titel wählen. Die ersten 20 Zeichen bestimmen den Ausgabeordner. Unterschiedliche Geschichten brauchen unterschiedliche Ordner.
 
 1. Layout und Profil wählen. Standard verwendet 1024 x 1024, 20 Steps, CFG 6. Die Profile setzen Größe, Steps, CFG, ADetailer und Hires.fix. Sampler und Scheduler bleiben wählbar.
 2. Globalen Bildstil und bis zu vier LoRAs einstellen. Jede Zeile hat eine Checkbox, ein Gewicht von -1 bis 2 in 0,05-Schritten und ein optionales Triggerwort. Nach Modellwechsel die Modellanzeige aktualisieren.

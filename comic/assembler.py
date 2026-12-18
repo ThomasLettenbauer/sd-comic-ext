@@ -471,6 +471,13 @@ def _resolve_and_draw(panel: Image.Image, data: Dict, key: str):
     font_family = data.get(f"{key}_font") or spec.get("font_family", "sans")
     rotation = data.get(f"{key}_rotation", spec.get("default_rotation", 0))
 
+    if (key == "dialogue" and data.get("compact_speech")
+            and (data.get("dialogue_style") or "speech") == "speech"
+            and not rotation and not any(offset)):
+        from . import auto_bubble
+        if auto_bubble.draw(panel, text, data, spec, font_family, font_px):
+            return
+
     draw_text_element(
         panel, text, spec, anchor=anchor, offset=offset,
         width_frac=width_frac, font_px=int(_as_float(font_px, spec["default_font"])),
