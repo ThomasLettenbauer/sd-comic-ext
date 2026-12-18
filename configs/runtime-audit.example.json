@@ -1,0 +1,22 @@
+{
+  "profile_id": "my-comfy-runtime",
+  "reviewed_at": "replace-with-your-review-date",
+  "comfyui": {
+    "endpoint": "http://127.0.0.1:8188",
+    "root": "C:/ComfyUI"
+  },
+  "hardware": {
+    "vram_bytes_min": 0,
+    "system_ram_bytes_min": 0
+  },
+  "audit": {
+    "required_nodes": [
+      "KSampler",
+      "CheckpointLoaderSimple"
+    ],
+    "required_models": [
+      "checkpoints/YOUR_SDXL_CHECKPOINT.safetensors"
+    ]
+  },
+  "reuse_tools": {}
+}

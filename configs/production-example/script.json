@@ -1,0 +1,32 @@
+{
+  "title": "Modular production example",
+  "pages": {
+    "$ref": "story/pages.json"
+  },
+  "characters": {
+    "$ref": "story/characters.json"
+  },
+  "production": {
+    "schema_version": 1,
+    "orchestrator": {
+      "$ref": "engines/orchestrator.json"
+    },
+    "engines": {
+      "reference": {
+        "$ref": "engines/reference.json"
+      },
+      "script": {
+        "$ref": "engines/script.json"
+      },
+      "image": {
+        "$ref": "engines/image.json"
+      },
+      "qa": {
+        "$ref": "engines/qa.json"
+      },
+      "postproduction": {
+        "$ref": "engines/postproduction.json"
+      }
+    }
+  }
+}

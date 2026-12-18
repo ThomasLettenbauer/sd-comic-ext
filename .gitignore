@@ -1,0 +1,87 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Claude Code
+.claude/
+
+# Project-specific
+comic/scenarios_extended.py
+
+# Local drafts / ad-hoc scripts (not for the repo)
+_local/
+layout_demos/
+
+# Private production workspace and compatibility links
+/_local
+/output
+/outputs
+/tmp
+/staging
+/productions
+/local-tools
+/local-archive
+/images
+/architecture.png
+.pytest_cache/
+.coverage
+htmlcov/
+.env.*
+*.log
+*.sqlite
+*.sqlite3
+*.db
+*.pdf
+*.cbz
+*.mp4
+*.mov
+*.webm
+*.wav
+*.mp3
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.safetensors
+*.ckpt
+*.gguf
+/scripts/animate_camp_boots_polish.py
+/scripts/assemble_minimax_h3_full_comic.py
+/scripts/assemble_minimax_h3_polished_native.py
+/scripts/benchmark_alt_upscalers.py
+/scripts/comfy_ltx23_ambient_loops.py
+/scripts/comfy_minimax_h3_action_clips.py
+/scripts/comfy_minimax_h3_ambient_loops.py
+/scripts/comfy_minimax_h3_full_comic.py
+/scripts/comfy_minimax_h3_native_audio_pilot.py
+/scripts/comfy_minimax_h3_polish_shots.py
+/scripts/comfy_upscale_ab.py
+/scripts/sound_design_cold_geometry.py
+
+/MANIFEST.md
+/docs/migration/
+/reports/
+/specs/
+/progress/
+.venv-agent/

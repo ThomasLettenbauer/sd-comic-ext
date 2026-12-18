@@ -1,0 +1,11 @@
+{
+  "name": "motion-comic",
+  "layout": "motion-comic",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "crf": 18,
+  "transition_s": 0.08,
+  "source_gain_db": -16,
+  "music_gain_db": -8
+}

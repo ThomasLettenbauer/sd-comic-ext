@@ -1,0 +1,12 @@
+{
+  "title": "Music engine example",
+  "pages": [{"page": 1, "panels": [
+    {"id": "shot01", "prompt": "A quiet room at dawn", "animation": {"duration_s": 4}},
+    {"id": "shot02", "prompt": "A figure approaches the window", "animation": {"duration_s": 4, "duration_scale": 1.5}}
+  ]}],
+  "music": {"cues": [
+    {"id": "opening", "panel_id": "shot01", "prompt": "Quiet opening", "notes": [48, 55, 60, 63], "instrument": "piano"},
+    {"id": "window", "panel_id": "shot02", "notes": [48, 51, 55, 58], "instrument": "pad", "gain": 0.25}
+  ]},
+  "production": {"engines": {"music": {"sample_rate": 24000, "bpm": 80}}}
+}

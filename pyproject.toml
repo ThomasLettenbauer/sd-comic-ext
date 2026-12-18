@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=75", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sd-comic-agent"
+version = "0.1.0"
+description = "Agent-native, versioned comic production primitives"
+requires-python = ">=3.10"
+dependencies = [
+  "Pillow>=11,<13",
+  "pydantic>=2.13,<3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.4,<9", "PyYAML>=6,<7"]
+
+[project.scripts]
+comic-agent = "comic_agent.cli:main"
+comic = "control_comic.cli:main"
+control-comic = "control_comic.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["comic_agent*", "control_comic*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+comic_agent = ["postproduction_templates/*.json"]
+control_comic = ["features.json"]

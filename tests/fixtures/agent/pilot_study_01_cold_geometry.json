@@ -1,0 +1,50 @@
+{
+  "title": "Pilot Study 01 — The Cold Geometry",
+  "characters": {
+    "surveyor": {
+      "activation": "a solitary surveyor in a white insulated field coat, black gloves, and a red prism visor"
+    }
+  },
+  "generation": {
+    "base_positive": "Cinematic science-fiction comic still, precise brutalist ice architecture, cold cyan light.",
+    "latent_hires": {
+      "enabled": true,
+      "scale": 1.25,
+      "denoise": 0.34
+    }
+  },
+  "pages": [
+    {
+      "layout": "two_row",
+      "panels": [
+        {"id": "cg001", "scene_tag": "cold-geometry", "scene": "An ice plain surrounds a black triangular monolith.", "shot": "wide", "aspect_ratio": "16:9", "no_character": true},
+        {"id": "cg002", "scene_tag": "cold-geometry", "scene": "The surveyor crosses wind-carved snow toward the monolith.", "shot": "wide", "aspect_ratio": "16:9", "character": "surveyor"},
+        {"id": "cg003", "scene_tag": "cold-geometry", "scene": "A red prism visor reflects a doorway appearing in the black surface.", "shot": "close_up", "aspect_ratio": "16:9", "character": "surveyor"}
+      ]
+    },
+    {
+      "layout": "two_row",
+      "panels": [
+        {"id": "cg004", "scene_tag": "cold-geometry", "scene": "A gloved hand measures the doorway with a brass caliper.", "shot": "insert", "aspect_ratio": "16:9", "character": "surveyor"},
+        {"id": "cg005", "scene_tag": "cold-geometry", "scene": "Inside, luminous lines form a corridor with impossible perspective.", "shot": "wide", "aspect_ratio": "16:9", "no_character": true},
+        {"id": "cg006", "scene_tag": "cold-geometry", "scene": "The surveyor enters as the doorway narrows behind them.", "shot": "from_behind", "aspect_ratio": "16:9", "character": "surveyor"}
+      ]
+    },
+    {
+      "layout": "two_row",
+      "panels": [
+        {"id": "cg007", "scene_tag": "cold-geometry", "scene": "Floating cubes cast shadows in directions that disagree.", "shot": "wide", "aspect_ratio": "16:9", "no_character": true},
+        {"id": "cg008", "scene_tag": "cold-geometry", "scene": "The surveyor marks one luminous line with red chalk.", "shot": "medium", "aspect_ratio": "16:9", "character": "surveyor"},
+        {"id": "cg009", "scene_tag": "cold-geometry", "scene": "The chalk mark repeats across every visible wall.", "shot": "high_angle", "aspect_ratio": "16:9", "character": "surveyor"}
+      ]
+    },
+    {
+      "layout": "two_row",
+      "panels": [
+        {"id": "cg010", "scene_tag": "cold-geometry", "scene": "The surveyor runs while the corridor folds like paper.", "shot": "tracking", "aspect_ratio": "16:9", "character": "surveyor"},
+        {"id": "cg011", "scene_tag": "cold-geometry", "scene": "The doorway opens again onto the untouched ice plain.", "shot": "wide", "aspect_ratio": "16:9", "character": "surveyor"},
+        {"id": "cg012", "scene_tag": "cold-geometry", "scene": "Behind the surveyor, the monolith now has two doorways.", "shot": "from_behind", "aspect_ratio": "16:9", "character": "surveyor"}
+      ]
+    }
+  ]
+}

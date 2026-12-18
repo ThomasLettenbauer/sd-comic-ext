@@ -1,0 +1,89 @@
+{
+  "schema_version": "control-comic/v1",
+  "namespace": "control-comic",
+  "description": "Feature map for the harness-independent comic control loop.",
+  "loop": ["DO", "OBSERVE", "PROVE", "RECOVER"],
+  "features": [
+    {
+      "id": "script-validation",
+      "name": "Validate a production script",
+      "maturity": "native",
+      "do": ["comic script validate SCRIPT"],
+      "observe": ["validated refs, pages, panels, and production stages"],
+      "prove": ["script.parse", "script.refs", "script.panels"],
+      "recover": ["fix the reported JSON or $ref error and validate again"],
+      "legacy": ["comic-agent production plan"]
+    },
+    {
+      "id": "panel-generation",
+      "name": "Generate or regenerate one panel",
+      "maturity": "bridge",
+      "do": ["comic generate TARGET", "comic generate TARGET --regenerate"],
+      "observe": ["comic inspect TARGET", "comic evidence TARGET"],
+      "prove": ["comic verify panel TARGET"],
+      "recover": ["comic generate TARGET --queue-only (explicit worker handoff)", "comic doctor --project-dir PROJECT"],
+      "notes": ["The CLI creates a durable queued job; provider execution is performed by a separate worker and is never implied by a queued response."],
+      "legacy": ["comic-agent op", "comic-agent worker", "comic-agent workflow"]
+    },
+    {
+      "id": "panel-verification",
+      "name": "Deterministic panel integrity and freshness",
+      "maturity": "bridge",
+      "do": ["comic verify panel TARGET"],
+      "observe": ["artifact bytes, dimensions, versions, and spec binding"],
+      "prove": ["hash, decode, dimensions, pointer, and current-spec checks"],
+      "recover": ["comic generate TARGET --regenerate", "comic doctor --project-dir PROJECT"],
+      "legacy": ["comic-agent project inspect", "comic-agent workflow"]
+    },
+    {
+      "id": "continuity-review",
+      "name": "Build adjacent-shot continuity evidence",
+      "maturity": "bridge",
+      "do": ["comic contact-sheet FIRST:LAST --out PATH", "comic verify continuity FIRST SECOND"],
+      "observe": ["ordered inclusive range evidence for every selected shot and its boundaries"],
+      "prove": ["deterministic context checks plus a separate semantic verdict"],
+      "recover": ["comic evidence TARGET", "request semantic/human evaluation"],
+      "legacy": ["comic-agent workflow", "comic_agent.qa.ReviewPackager"]
+    },
+    {
+      "id": "movie-verification",
+      "name": "Verify movie readiness",
+      "maturity": "bridge",
+      "do": ["comic verify movie"],
+      "observe": ["stage status, still approval, and freshness"],
+      "prove": ["dependency, approval, and input-fingerprint checks"],
+      "recover": ["comic generate TARGET --regenerate", "comic doctor --project-dir PROJECT"],
+      "legacy": ["comic-agent production overview"]
+    },
+    {
+      "id": "production-engines",
+      "name": "Run animation or assembly through the engine boundary",
+      "maturity": "bridge",
+      "do": ["comic animate [TARGET]", "comic assemble", "comic assemble --preview PATH"],
+      "observe": ["operation result, plugin status, and produced artifacts", "verified master artifact and idempotent preview publication when requested"],
+      "prove": ["comic probe PATH", "comic verify assembly PATH"],
+      "recover": ["comic doctor --project-dir PROJECT", "configure the required production plugin", "resolve a conflicting preview path without overwriting it"],
+      "legacy": ["comic-agent op", "comic_agent.production.run_engine"]
+    },
+    {
+      "id": "media-probe",
+      "name": "Probe a produced media artifact",
+      "maturity": "native",
+      "do": ["comic probe PATH", "comic probe PATH --ffprobe FFPROBE"],
+      "observe": ["ffprobe stream and container metadata"],
+      "prove": ["codec, duration, fps, audio, and decodability checks"],
+      "recover": ["rebuild or remux the media and probe again"],
+      "legacy": ["project-specific ffprobe scripts"]
+    },
+    {
+      "id": "recovery",
+      "name": "Diagnose and clean bounded staging state",
+      "maturity": "bridge",
+      "do": ["comic doctor --project-dir PROJECT [--runtime-config CONFIG --ffmpeg FFMPEG --ffprobe FFPROBE]", "comic cleanup --project-dir PROJECT"],
+      "observe": ["database, artifact, job, runtime, external-tool, and path health"],
+      "prove": ["checks are individually reported with evidence"],
+      "recover": ["comic cleanup --project-dir PROJECT --apply"],
+      "legacy": ["comic-agent worker", "manual staging cleanup"]
+    }
+  ]
+}

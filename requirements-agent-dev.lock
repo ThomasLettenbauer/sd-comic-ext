@@ -1,0 +1,10 @@
+-r requirements-agent.lock
+
+# Test and migration-inventory tooling used for milestone acceptance.
+colorama==0.4.6
+iniconfig==2.3.0
+packaging==26.0
+pluggy==1.6.0
+Pygments==2.20.0
+pytest==8.4.2
+PyYAML==6.0.3

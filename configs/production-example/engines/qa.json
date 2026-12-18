@@ -1,0 +1,6 @@
+{
+  "budget": {
+    "max_regeneration_rounds": 2,
+    "max_batch_passes": 3
+  }
+}

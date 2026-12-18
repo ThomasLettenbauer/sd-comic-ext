@@ -1,0 +1,11 @@
+{
+  "name": "cinematic",
+  "layout": "cinematic",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "crf": 18,
+  "transition_s": 0.05,
+  "source_gain_db": -16,
+  "music_gain_db": -8
+}

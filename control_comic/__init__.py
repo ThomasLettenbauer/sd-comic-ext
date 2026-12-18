@@ -1,0 +1,67 @@
+"""Harness-independent control and verification primitives for comic projects."""
+
+from .contracts import (
+    SCHEMA_VERSION,
+    ArtifactRef,
+    Check,
+    ControlError,
+    ControlResult,
+    EvidenceBundle,
+    EvidenceRef,
+    RecoveryAction,
+    SemanticReviewContract,
+    VerificationCheck,
+    VerificationResult,
+    build_result,
+    canonical_json,
+    exit_code,
+    make_check,
+    overall_status,
+    result_exit_code,
+    sha256_bytes,
+    sha256_json,
+    status_for_checks,
+    utc_now,
+)
+from .evidence import create_contact_sheet, create_evidence
+from .media import probe_media, verify_assembly
+from .project import ReadOnlyEngine, inspect_target, open_readonly_engine, resolve_shot
+from .recovery import cleanup_staging, run_doctor
+from .verification import verify_continuity, verify_movie, verify_panel
+
+__all__ = [
+    "SCHEMA_VERSION",
+    "ArtifactRef",
+    "Check",
+    "ControlError",
+    "ControlResult",
+    "EvidenceBundle",
+    "EvidenceRef",
+    "RecoveryAction",
+    "SemanticReviewContract",
+    "VerificationCheck",
+    "VerificationResult",
+    "build_result",
+    "canonical_json",
+    "exit_code",
+    "make_check",
+    "overall_status",
+    "result_exit_code",
+    "sha256_bytes",
+    "sha256_json",
+    "status_for_checks",
+    "utc_now",
+    "resolve_shot",
+    "inspect_target",
+    "ReadOnlyEngine",
+    "open_readonly_engine",
+    "verify_panel",
+    "verify_continuity",
+    "verify_movie",
+    "create_evidence",
+    "create_contact_sheet",
+    "probe_media",
+    "verify_assembly",
+    "run_doctor",
+    "cleanup_staging",
+]

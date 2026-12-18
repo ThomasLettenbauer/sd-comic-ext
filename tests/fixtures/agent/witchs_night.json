@@ -1,0 +1,74 @@
+{
+  "title": "Witch's Night",
+  "characters": {
+    "mara": {
+      "activation": "Mara, a young witch with a silver braid, amber eyes, and a navy travel cloak"
+    }
+  },
+  "generation": {
+    "base_positive": "Painterly nocturne comic illustration, moonlit indigo and warm lantern gold.",
+    "base_negative": "readable text, watermark, logo",
+    "latent_hires": {
+      "enabled": false
+    }
+  },
+  "fixture_note": "Unknown top-level fields are preserved as migration evidence.",
+  "pages": [
+    {
+      "layout": "two_row",
+      "panels": [
+        {
+          "id": "wn001",
+          "scene_tag": "forest-gate",
+          "scene": "A moonlit iron gate opens into a pine forest as Mara approaches with a lantern.",
+          "shot": "wide",
+          "aspect_ratio": "4:3",
+          "character": "mara",
+          "seed": 101
+        },
+        {
+          "id": "wn002",
+          "scene_tag": "forest-gate",
+          "scene": "Mara studies three fresh claw marks cut into the gatepost.",
+          "shot": "medium_close",
+          "aspect_ratio": "4:3",
+          "character": "mara",
+          "seed": 102,
+          "migration_unknown": "retain me"
+        },
+        {
+          "id": "wn003",
+          "scene_tag": "forest-gate",
+          "scene": "The lantern flame bends toward a path that should not exist.",
+          "shot": "close_up",
+          "aspect_ratio": "4:3",
+          "no_character": true,
+          "seed": 103
+        }
+      ]
+    },
+    {
+      "layout": "two_row",
+      "scene_tag": "forest-gate",
+      "panels": [
+        {
+          "id": "wn004",
+          "scene": "Mara steps onto the impossible path while blue moths circle her lantern.",
+          "shot": "full_body",
+          "aspect_ratio": "4:3",
+          "character": "mara",
+          "seed": 104
+        },
+        {
+          "id": "wn005",
+          "scene": "Beyond the trees, a small house stands on long birdlike legs beneath the moon.",
+          "shot": "establishing",
+          "aspect_ratio": "4:3",
+          "no_character": true,
+          "seed": 105,
+          "caption": "The road remembered her."
+        }
+      ]
+    }
+  ]
+}

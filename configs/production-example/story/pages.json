@@ -1,0 +1,14 @@
+[
+  {
+    "layout": "single",
+    "panels": [
+      {
+        "id": "opening",
+        "scene": "A quiet workshop at sunrise",
+        "character": "maker",
+        "positive_extra": "A maker opens the workshop doors, soft morning light",
+        "seed": 42
+      }
+    ]
+  }
+]

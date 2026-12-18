@@ -1,0 +1,9 @@
+{
+  "id": "main",
+  "harness": "host",
+  "views": [
+    "overview",
+    "feed"
+  ],
+  "control": "human_and_agent"
+}
