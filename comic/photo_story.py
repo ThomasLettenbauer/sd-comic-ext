@@ -1,9 +1,10 @@
-"""Photo Story 1.2 - page editing and local A1111 rendering."""
+"""Photo Story 1.3 - page editing and local A1111 rendering."""
 import hashlib
 import json
 import re
 import secrets
 import time
+import tempfile
 from pathlib import Path
 
 from . import assembler, comic_engine, generation_engine, story_progress
@@ -98,6 +99,36 @@ def sync(data, index, values, layouts):
     return data
 
 
+LAST_RUN = Path("comics") / ".photo-story" / "last-run.json"
+
+
+def remember(data, index, checkpoint):
+    """Keep the previous snapshot intact if writing the new one fails."""
+    LAST_RUN.parent.mkdir(parents=True, exist_ok=True)
+    snapshot = {"story": data, "page": index, "checkpoint": checkpoint}
+    with tempfile.NamedTemporaryFile(dir=LAST_RUN.parent, delete=False) as f:
+        temp = Path(f.name)
+    try:
+        temp.write_text(json.dumps(snapshot, ensure_ascii=False), encoding="utf-8")
+        temp.replace(LAST_RUN)
+    finally:
+        temp.unlink(missing_ok=True)
+
+
+def recall():
+    if not LAST_RUN.is_file():
+        raise ValueError("Noch kein Lauf mit Version 1.3 gespeichert.")
+    saved = json.loads(LAST_RUN.read_text(encoding="utf-8"))
+    data, pos = saved["story"], saved["page"]
+    if not 0 <= pos < len(data["pages"]):
+        raise ValueError("Gespeicherte Seitennummer ungültig.")
+    message = "Letzten Lauf geladen."
+    model = saved.get("checkpoint")
+    if model and model != options()[0]:
+        message += f" Damaliger Checkpoint: {model}. Bei Bedarf oben in A1111 auswählen."
+    return data, pos, message
+
+
 def folder(data):
     return Path("comics") / comic_engine.make_title_tag(data["title"]) / "pages"
 
@@ -172,13 +203,14 @@ def generate(data, index, target, reroll, progress):
     for p in jobs:
         if not re.fullmatch(r"[\w-]+", p.get("id", "")) or not p.get("scene", "").strip():
             raise ValueError(f"Panel {p.get('id')}: Scene oder gültige ID fehlt")
-    available = options()[3]
+    checkpoint, _, _, available = options()
     for item in data["generation"]["loras"]:
         if item["enabled"] and item["name"] and item["name"] not in available:
             raise ValueError("LoRA nicht verfügbar: " + item["name"])
     with queue_lock:
         shared.state.begin()
         try:
+            save_error = ""
             start = time.monotonic()
             for n, p in enumerate(jobs):
                 if shared.state.interrupted:
@@ -198,8 +230,13 @@ def generate(data, index, target, reroll, progress):
                 finally:
                     story_progress.clear()
                 p["seed"] = seed
+                try:
+                    remember(data, index, checkpoint)
+                    save_error = ""
+                except (OSError, ValueError, TypeError) as exc:
+                    save_error = f" | Wiederherstellung nicht gespeichert: {exc}"
             progress(1, desc="Fertig")
-            return f"Fertig: {len(jobs)} in {time.monotonic()-start:.1f} s | {folder(data)}"
+            return f"Fertig: {len(jobs)} in {time.monotonic()-start:.1f} s | {folder(data)}{save_error}"
         finally:
             shared.state.end()
 
@@ -229,6 +266,7 @@ def build(layouts, shots):
     model, samplers, schedulers, names = options()
     with gr.Row():
         title = gr.Textbox(label="Story-Titel | bestimmt den Ausgabeordner", value="Story_" + time.strftime("%y%m%d_%H%M%S"))
+        restore = gr.Button("↙ Letzter Lauf", size="sm", scale=0, min_width=145)
         layout = gr.Dropdown(list(layouts), value="grid_2x2", label="Layout", interactive=True)
         page_info = gr.Textbox(label="Seite", elem_id="ps_page", value="1 / 1", interactive=False)
     index = gr.State(0)
@@ -283,6 +321,8 @@ def build(layouts, shots):
                 "Vor dem Wechsel zum Font Editor Änderungen übernehmen. Zum Speichern Comic > Save Script verwenden.")
     status = gr.Textbox(label="Status", interactive=False)
     gr.HTML("<span></span>", elem_id="ps_meter_0")
+    gr.HTML("<style>#ps_refresh_ready{display:none!important}</style>")
+    refresh_ready = gr.Button("Fertige Bilder laden", elem_id="ps_refresh_ready")
     groups, images, jobs, previews = [], [], [], []
     for i in range(4):
         with gr.Accordion(f"Panel {i+1}", open=True) as group:
@@ -339,18 +379,21 @@ def build(layouts, shots):
                 updates = [gr.update() for _ in outputs]
                 try:
                     *values, last = values
-                    data = unpack(raw)
+                    message = "Drehbuch aktualisiert"
+                    if kind == "restore":
+                        data, pos, message = recall()
+                    else:
+                        data = unpack(raw)
                     if kind == "load":
                         if not data["pages"]:
                             raise ValueError("Im Comic-Editor ist kein Drehbuch geladen.")
                         pos = 0
-                    else:
+                    elif kind != "restore":
                         if (last and last != digest(raw)) or (not last and data["pages"]):
                             raise ValueError("Zuerst 'Aus Comic laden' wählen.")
                         data = sync(data, pos, values, layouts)
-                        data["photo_story"] = "1.2"
-                    message = "Drehbuch aktualisiert"
-                    gallery = gr.update()
+                        data["photo_story"] = "1.3"
+                    gallery = [] if kind == "restore" else gr.update()
                     if kind == "new":
                         pos = len(data["pages"])
                         fresh = list(values[:-4*len(FIELDS)]) + list(DEFAULTS)*4
@@ -387,7 +430,24 @@ def build(layouts, shots):
                     return execute(raw, pos, values, lambda *a, **k: None)
             return run
 
-        for button, kind in [(previous, "prev"), (following, "next"), (append, "new"),
+        # Fetch only finished images, without waiting behind the GPU job or
+        # writing stale values back to the editor, seeds or session state.
+        def ready(raw, pos, *values):
+            result = [gr.update() for _ in images]
+            try:
+                data = sync(unpack(raw), pos, values, layouts)
+                for i, panel in enumerate(data["pages"][pos]["panels"]):
+                    image = preview(data, panel)
+                    if image is not None:
+                        result[i] = image
+            except (OSError, ValueError, IndexError, KeyError, TypeError):
+                # The final generation callback also supplies the full set.
+                pass
+            return result
+
+        refresh_ready.click(ready, inputs=inputs[:-1], outputs=images,
+                            queue=False, show_progress="hidden")
+        for button, kind in [(restore, "restore"), (previous, "prev"), (following, "next"), (append, "new"),
                              (load, "load"), (save, "sync"), (assemble, "assemble"),
                              (all_btn, "render")]:
             event = button.click(action(kind), inputs=inputs, outputs=outputs, show_progress="hidden")

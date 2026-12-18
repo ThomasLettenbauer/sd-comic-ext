@@ -1,4 +1,10 @@
-# SD Comic Ext - Photo Story 1.2
+# SD Comic Ext - Photo Story 1.3
+
+## Neu in Version 1.3
+
+- Auto bevorzugt für normale Sprechblasen das obere Bilddrittel. Deutlich ruhigere Flächen weiter unten bleiben möglich.
+- Bei Generate Panels aktualisiert der Browser die Vorschauen der sichtbaren Seite während des Laufs. Nach dem Update A1111 vollständig neu starten und das Browserfenster neu laden.
+- ↙ Letzter Lauf ersetzt die aktuellen Eingaben durch den zuletzt generierten Stand. Ungespeicherte Änderungen vorher sichern. Der Stand wird ab 1.3 nach jedem erfolgreichen Panel lokal in `comics/.photo-story/last-run.json` ersetzt. Der Ordner ist für alle Nutzer derselben A1111-Instanz gemeinsam. Die Datei enthält auch die Prompts. Die Bilder bleiben im jeweiligen Story-Ordner. Der Checkpoint wird zum Vergleich gespeichert und nicht automatisch gewechselt.
 
 ## Neu in Version 1.2
 
@@ -8,7 +14,7 @@ Nach dem Update A1111 komplett neu starten und das Browserfenster neu laden. Vor
 - Dialogue eintragen und Vorschau aktualisieren wählen. Das Originalbild bleibt unverändert. Text in Vorschau blendet die Beschriftung beim nächsten Aktualisieren ein oder aus. Assemble Pages berücksichtigt die Texte immer.
 - Normale Sprechblasen passen sich dem Text an. Auto bevorzugt Bereiche mit wenig Kontrast und Kanten. Es gibt keine Gesichtserkennung. Bei Bedarf eine der neun Positionen wählen, Breite und Schriftgröße anpassen. Zuschnitt und Position können beim Seitenexport von der Einzelansicht abweichen. Andere Stile, Drehungen und manuelle Verschiebungen verwenden den klassischen Renderer.
 
-Im Tab **Comic Generator > Photo Story 1.2** pro Geschichte einen eigenen kurzen Titel wählen. Die ersten 20 Zeichen bestimmen den Ausgabeordner. Unterschiedliche Geschichten brauchen unterschiedliche Ordner.
+Im Tab **Comic Generator > Photo Story 1.3** pro Geschichte einen eigenen kurzen Titel wählen. Die ersten 20 Zeichen bestimmen den Ausgabeordner. Unterschiedliche Geschichten brauchen unterschiedliche Ordner.
 
 1. Layout und Profil wählen. Standard verwendet 1024 x 1024, 20 Steps, CFG 6. Die Profile setzen Größe, Steps, CFG, ADetailer und Hires.fix. Sampler und Scheduler bleiben wählbar.
 2. Globalen Bildstil und bis zu vier LoRAs einstellen. Jede Zeile hat eine Checkbox, ein Gewicht von -1 bis 2 in 0,05-Schritten und ein optionales Triggerwort. Nach Modellwechsel die Modellanzeige aktualisieren.

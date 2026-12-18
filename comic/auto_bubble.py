@@ -16,7 +16,8 @@ def quiet_spot(image, size, caption=False):
         cost = ImageStat.Stat(edges.crop(box)).mean[0] + .23*ImageStat.Stat(gray.crop(box)).stddev[0]
         if caption and y < .18*h:
             cost += 65
-        return cost + 4*y/h + 7*(1-abs(2*(x+bw/2)/w-1))
+        # Favor the upper third, but allow a much calmer lower area to win.
+        return cost + 30*y/h + (10 if y > .32*h else 0) + 7*(1-abs(2*(x+bw/2)/w-1))
     candidates = [(mx+round(i*(w-bw-2*mx)/8), my+round(j*(h-bh-2*my)/6))
                   for j in range(7) for i in range(9)]
     return min(candidates, key=lambda xy: score(*xy))

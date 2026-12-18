@@ -45,3 +45,30 @@ class StoryDisplay(unittest.TestCase):
             self.assertEqual((job["panel"], job["step"], job["steps"]), (3, 8, 20))
             story_progress.clear()
             self.assertEqual(story_progress.snapshot(), {})
+
+    def test_upper_preference_with_fallback(self):
+        image = Image.new("RGB", (800, 600), "gray")
+        draw = ImageDraw.Draw(image)
+        # Mild contrast above, perfectly flat below.
+        for x in range(0, 800, 8):
+            draw.rectangle((x, 0, x+3, 245), fill=(136, 136, 136))
+        self.assertLess(auto_bubble.quiet_spot(image, (250, 100))[1], 200)
+        for x in range(0, 800, 8):
+            draw.rectangle((x, 0, x+3, 245), fill="white")
+        self.assertGreater(auto_bubble.quiet_spot(image, (250, 100))[1], 200)
+
+    def test_last_run(self):
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as directory, patch.object(
+            photo_story, "LAST_RUN", Path(directory)/"last-run.json"
+        ), patch.object(photo_story, "options", return_value=("B", [], [], [])):
+            with self.assertRaises(ValueError):
+                photo_story.recall()
+            story = {"title": "Café", "pages": [{}, {"panels": [{"seed": 42}]}]}
+            photo_story.remember(story, 1, "A")
+            with self.assertRaises(TypeError):
+                photo_story.remember({"bad": object()}, 0, "C")
+            restored, page, note = photo_story.recall()
+            self.assertEqual(restored, story)
+            self.assertEqual(page, 1)
+            self.assertIn("Checkpoint: A", note)

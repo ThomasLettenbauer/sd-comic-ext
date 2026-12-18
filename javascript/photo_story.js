@@ -23,7 +23,8 @@
         running = true;
         finished = false;
         const start = Date.now();
-        let seen = false;
+        let completed = 0;
+        let lastActive = start;
         display("ps_meter_0", "Warte auf A1111 ...", null);
         try {
             while (true) {
@@ -34,10 +35,20 @@
                 const p = await response.json();
                 if (finished) break;
                 if (!p.count) {
-                    if (seen || Date.now()-start > 30000) break;
+                    if (Date.now()-lastActive > 30000) break;
                     continue;
                 }
-                seen = true;
+                lastActive = Date.now();
+                // When job n starts, all previous PNGs are completely written.
+                // The normal callback supplies the last image, also for single jobs.
+                if (p.n - 1 > completed) {
+                    const trigger = el("ps_refresh_ready");
+                    const button = trigger?.matches("button") ? trigger : trigger?.querySelector("button");
+                    if (button) {
+                        completed = p.n - 1;
+                        button.click();
+                    }
+                }
                 clear();
                 const percent = p.steps ? Math.floor(100*p.step/p.steps) : null;
                 const step = p.step ? "Schritt "+p.step+"/"+p.steps+" · "+percent+" %" : "Vorbereitung";
