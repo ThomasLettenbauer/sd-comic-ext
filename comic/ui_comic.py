@@ -1212,6 +1212,9 @@ def create_comic_tab():
         gr.Markdown("## Comic Generator")
 
         with gr.Tabs():
+            from . import photo_story
+            with gr.Tab("Photo Story 1.1"):
+                wire_story = photo_story.build(LAYOUT_PANEL_COUNTS, SHOT_TYPES)
             # ── Comic sub-tab ─────────────────────────────────────────────
             with gr.Tab("Comic"):
                 with gr.Row():
@@ -1220,7 +1223,7 @@ def create_comic_tab():
                     with gr.Column(scale=2):
 
                         # ── Integrated Script Wizard ──────────────────────
-                        with gr.Accordion("Script Wizard", open=True):
+                        with gr.Accordion("Script Wizard", open=False):
                             gr.Markdown(
                                 "Select characters and a format to instantly generate a blank template "
                                 "in the editor below. Then edit freely, or paste the JSON into any LLM "
@@ -1269,37 +1272,38 @@ def create_comic_tab():
                             wiz_apply_btn = gr.Button("Apply Template", variant="secondary", size="sm")
 
                         # ── Script Editor ─────────────────────────────────
-                        gr.Markdown("### Script Editor")
-                        script_dd = gr.Dropdown(
-                            label="Load script file",
-                            choices=_list_script_files(),
-                            value=list(_BUILT_IN_EXAMPLES.keys())[0],
-                            interactive=True,
-                        )
-                        refresh_scripts_btn = gr.Button("Refresh file list", size="sm")
-                        script_editor = gr.Code(
-                            label="Comic Script JSON",
-                            language="json",
-                            lines=25,
-                        )
-                        with gr.Row():
-                            validate_btn = gr.Button("Validate & Preview")
-                            load_file_btn = gr.Button("Load Selected")
-                        with gr.Row():
-                            save_dir_box = gr.Textbox(
-                                label="Save directory",
-                                placeholder=str(COMICS_DIR),
-                                scale=3,
+                        with gr.Accordion("Script Editor / JSON", open=False):
+                            gr.Markdown("### Script Editor")
+                            script_dd = gr.Dropdown(
+                                label="Load script file",
+                                choices=_list_script_files(),
+                                value=list(_BUILT_IN_EXAMPLES.keys())[0],
+                                interactive=True,
                             )
-                        with gr.Row():
-                            save_filename = gr.Textbox(
-                                label="Filename",
-                                placeholder="my_comic.json",
-                                scale=3,
+                            refresh_scripts_btn = gr.Button("Refresh file list", size="sm")
+                            script_editor = gr.Code(
+                                label="Comic Script JSON",
+                                language="json",
+                                lines=25,
                             )
-                            save_script_btn = gr.Button("Save Script", size="sm", scale=1)
-                        save_status = gr.Markdown(value="")
-                        preview_md = gr.Markdown(label="Preview", value="")
+                            with gr.Row():
+                                validate_btn = gr.Button("Validate & Preview")
+                                load_file_btn = gr.Button("Load Selected")
+                            with gr.Row():
+                                save_dir_box = gr.Textbox(
+                                    label="Save directory",
+                                    placeholder=str(COMICS_DIR),
+                                    scale=3,
+                                )
+                            with gr.Row():
+                                save_filename = gr.Textbox(
+                                    label="Filename",
+                                    placeholder="my_comic.json",
+                                    scale=3,
+                                )
+                                save_script_btn = gr.Button("Save Script", size="sm", scale=1)
+                            save_status = gr.Markdown(value="")
+                            preview_md = gr.Markdown(label="Preview", value="")
 
                     # ── Right column: Build Page + Generation Settings ─────
                     with gr.Column(scale=1):
@@ -1595,6 +1599,7 @@ def create_comic_tab():
                 )
                 stop_comic_btn.click(fn=_stop, outputs=[comic_log])
 
+            wire_story(script_editor, _assemble_comic_pages, _stop)
             # -- Movie sub-tab ---------------------------------------------
             # Keep this import local so the Comic UI can still load when an
             # optional movie dependency is unavailable.

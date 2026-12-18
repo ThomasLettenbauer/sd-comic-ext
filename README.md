@@ -1,4 +1,18 @@
-# SD Comic Ext - lokale Anpassung 1.0
+# SD Comic Ext - Photo Story 1.1
+
+Im Tab **Comic Generator > Photo Story 1.1** pro Geschichte einen eigenen kurzen Titel wählen. Die ersten 20 Zeichen bestimmen den Ausgabeordner. Unterschiedliche Geschichten brauchen unterschiedliche Ordner.
+
+1. Layout und Profil wählen. Standard verwendet 1024 x 1024, 20 Steps, CFG 6. Die Profile setzen Größe, Steps, CFG, ADetailer und Hires.fix. Sampler und Scheduler bleiben wählbar.
+2. Globalen Bildstil und bis zu vier LoRAs einstellen. Jede Zeile hat eine Checkbox, ein Gewicht von -1 bis 2 in 0,05-Schritten und ein optionales Triggerwort. Nach Modellwechsel die Modellanzeige aktualisieren.
+3. Pro Panel Scene, Shot type, Dialogue und Caption eintragen. Generate nutzt den angegebenen Seed. Bei -1 wird ein Seed gewählt und nach erfolgreichem Rendern eingetragen. Regenerate würfelt neu, sofern der Seed frei ist. Bild sperren schützt das Bild im neuen Tab auch bei Einzelgenerierung.
+4. Generate Panels erzeugt alle freien Panels aller Seiten erneut. Assemble Pages fügt Dialoge und Erzählertexte ein und schreibt PNG, PDF und CBZ nach comics/<Titel>/assembled. Einzelbilder liegen unter comics/<Titel>/pages.
+5. Die Eingaben gehen beim Generieren, Blättern, Zusammenstellen oder mit Drehbuch übernehmen in den Comic-Editor. Vor dem Verlassen des Tabs übernehmen. Dauerhaft speichern über Comic > Script Editor / JSON > Save Script mit eigenem Dateinamen. Laden über Load Selected, dann Photo Story > Aus Comic laden. Nach Änderungen im Font Editor ebenfalls Aus Comic laden. Dabei werden noch nicht übernommene Eingaben der Photo Story ersetzt.
+
+Photo Story verwendet für txt2img einen leeren negativen Prompt. Globale LoRAs, Bildsperren, Scheduler und Seed-Verhalten gelten für den neuen Tab. Der alte Comic-Generator arbeitet mit seiner bisherigen Logik. Spezialfunktionen älterer Drehbücher wie Charakter-LoRAs, Kandidaten und img2img werden im neuen Tab nicht ausgewertet. Für solche Projekte beim alten Tab bleiben. Bei installiertem ADetailer kann das Profil Qualität Gesichter nachbearbeiten. Hires.fix verwendet Latent mit Faktor 1,5. Mit Gradio-Warteschlange zeigt die Fortschrittsanzeige nach dem ersten Panel eine Zeitschätzung, ohne Warteschlange nur den Abschlussstatus.
+
+Getestet mit Gradio 3.41.2 und simuliertem A1111-Backend. Echter GPU-Betrieb, LoRA-Wirkung und ADetailer sind vor Ort zu prüfen.
+
+## Basis und Installation (1.0)
 Basis https://github.com/Graceus777/sd-comic-ext Commit 6ac9988b5250ac485fed57911ac5e09ab5476760 (MIT, siehe LICENSE).
 UPSTREAM.md beschreibt das Original. Dessen Installationsanleitung hier nicht verwenden.
 
