@@ -901,11 +901,12 @@ def _letter_values(*values):
 def _letter_refresh_panels(json_str):
     try:
         script = lettering.parse_script(json_str)
-        choices = lettering.panel_choices(script)
+        # Gradio 3.41 expects plain strings and requires value in choices.
+        choices = [f"{ref} | {label}" for label, ref in lettering.panel_choices(script)]
         if not choices:
             return gr.update(choices=[], value=None), "No panels found in the script"
         return (
-            gr.update(choices=choices, value=choices[0][1]),
+            gr.update(choices=choices, value=choices[0]),
             f"Loaded {len(choices)} panel{'s' if len(choices) != 1 else ''}",
         )
     except ValueError as exc:
@@ -918,7 +919,7 @@ def _letter_refresh_layers(json_str, panel_ref):
         _, panel, _, _ = lettering.get_panel(script, panel_ref)
         choices = lettering.layer_choices(panel)
         value = choices[0][1] if choices else None
-        return gr.update(choices=choices, value=value), "Select a layer, then click Load Layer"
+        return gr.update(choices=[ref for _, ref in choices], value=value), "Select a layer, then click Load Layer"
     except ValueError as exc:
         return gr.update(choices=[], value=None), str(exc)
 
@@ -1018,7 +1019,7 @@ def _updated_layer_choices(json_str, panel_ref, selected):
     values = [value for _, value in choices]
     if selected not in values:
         selected = values[0] if values else None
-    return gr.update(choices=choices, value=selected)
+    return gr.update(choices=values, value=selected)
 
 
 def _letter_apply(json_str, panel_ref, layer_ref, image_dir, source_image, *controls):
@@ -1622,16 +1623,13 @@ def create_comic_tab():
                             letter_refresh_panels = gr.Button("Refresh Panels", variant="primary")
                             letter_refresh_layers = gr.Button("Refresh Layers")
                         letter_panel = gr.Dropdown(
-                            label="Panel", choices=[], value=None,
+                            label="Panel", choices=[], value=None, interactive=True,
                             info="Reads panels from the JSON editor on the Comic tab.",
                         )
                         with gr.Row():
                             letter_layer = gr.Dropdown(
                                 label="Layer",
-                                choices=[
-                                    ("Dialogue bubble", "dialogue"),
-                                    ("Caption / narration", "caption"),
-                                ],
+                                choices=["dialogue", "caption"],
                                 value="dialogue",
                             )
                             letter_load = gr.Button("Load Layer")
@@ -1641,17 +1639,17 @@ def create_comic_tab():
                             placeholder="POW! / dialogue / narration",
                         )
                         letter_style = gr.Dropdown(
-                            label="Preset", choices=ALL_STYLE_CHOICES,
+                            label="Preset", choices=[v for _, v in ALL_STYLE_CHOICES],
                             value=text_styles.EFFECT_DEFAULT,
                             info="Includes speech, thought, exclamation, narration, and boxless SFX presets.",
                         )
                         with gr.Row():
                             letter_font = gr.Dropdown(
-                                label="Font family", choices=FONT_CHOICES, value="impact",
+                                label="Font family", choices=[v for _, v in FONT_CHOICES], value="impact",
                                 info="Add TTF/OTF files under sd-comic-ext/fonts for custom choices.",
                             )
                             letter_anchor = gr.Dropdown(
-                                label="9-grid position", choices=LETTER_ANCHOR_CHOICES,
+                                label="9-grid position", choices=[v for _, v in LETTER_ANCHOR_CHOICES],
                                 value="center",
                             )
                         with gr.Row():

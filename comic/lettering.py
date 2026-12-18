@@ -47,7 +47,9 @@ def panel_choices(script: Dict[str, Any]) -> List[Tuple[str, str]]:
 
 
 def get_panel(script: Dict[str, Any], panel_ref: str):
-    match = re.fullmatch(r"(\d+):(\d+)", str(panel_ref or ""))
+    # Accept both the UI display string and the original page:panel ID.
+    ref = str(panel_ref or "").partition(" | ")[0]
+    match = re.fullmatch(r"(\d+):(\d+)", ref)
     if not match:
         raise ValueError("Select a panel")
     page_index, panel_index = (int(part) for part in match.groups())
