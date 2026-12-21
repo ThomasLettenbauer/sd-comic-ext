@@ -1,4 +1,17 @@
-# SD Comic Ext - Photo Story 1.3
+# SD Comic Ext - Photo Story 1.4
+
+## Neu in Version 1.4
+
+Regional Prompter ist im Tab **Photo Story 1.4** integriert. Bestehende Drehbücher beginnen mit der Besetzung **Frei** und behalten ihre bisherigen Prompts.
+
+1. Nur eine Kopie von sd-comic-ext im A1111-Ordner extensions aktiv lassen. Sicherungen außerhalb ablegen. Für zwei Figuren die Erweiterung [Regional Prompter](https://github.com/hako-mikan/sd-webui-regional-prompter) aktivieren. A1111 neu starten und das Browserfenster neu laden.
+2. Unter **Figuren A und B für alle Seiten** Aussehen und Standardkleidung eintragen. Im globalen Prompt Stil und Licht beschreiben.
+3. Pro Panel die gemeinsame Szene eintragen. **A** oder **B** zeigt eine Figur ohne Regional Prompter. **A | B** stellt A nach links und B nach rechts. Bei **B | A** ist die Reihenfolge umgekehrt. Bei **Frei** bleiben die Figurenfelder unberücksichtigt.
+4. Unter **Aktionen, Kleidung und Regional Prompter** die Pose je Figur beschreiben. Die Aktion steht an erster Stelle im Figurenprompt. Leere Kleidungsfelder übernehmen den Standard. Der Regler steuert den Anteil links. Seiten tauschen spiegelt die Aufteilung und behält die Aktionen bei den Figuren. Innerhalb einer Seite lassen sich die Einstellungen vom vorherigen Panel übernehmen.
+5. Mit **Drehbuch übernehmen** die zusammengesetzten Bildprompts kontrollieren. Für Paare erzeugt Photo Story automatisch zwei BREAK-Trenner und setzt Matrix, Columns und Use common prompt. Keine Trenner selbst eingeben. Für figurenspezifische LoRA-Tags Latent wählen. Die vier globalen LoRA-Felder bleiben gemeinsam.
+6. **Generate** rendert das einzelne Panel. Für die sitzende und stehende Figur zuerst full_body, 1216 x 832 und 60 Prozent links probieren. Regional Prompter verteilt die Texte räumlich. Die Pose hängt vom Modell ab.
+
+Die Anbindung erwartet 20 Regional-Prompter-Felder und den Metadateneintrag RP Active. Die Bedienelemente im normalen txt2img-Tab müssen nicht eingestellt werden. Speichern und Laden erfolgen wie bisher über das Comic-Drehbuch. Der klassische Comic-Renderer nutzt die neuen Figurenfelder nicht.
 
 ## Neu in Version 1.3
 
@@ -14,7 +27,7 @@ Nach dem Update A1111 komplett neu starten und das Browserfenster neu laden. Vor
 - Dialogue eintragen und Vorschau aktualisieren wählen. Das Originalbild bleibt unverändert. Text in Vorschau blendet die Beschriftung beim nächsten Aktualisieren ein oder aus. Assemble Pages berücksichtigt die Texte immer.
 - Normale Sprechblasen passen sich dem Text an. Auto bevorzugt Bereiche mit wenig Kontrast und Kanten. Es gibt keine Gesichtserkennung. Bei Bedarf eine der neun Positionen wählen, Breite und Schriftgröße anpassen. Zuschnitt und Position können beim Seitenexport von der Einzelansicht abweichen. Andere Stile, Drehungen und manuelle Verschiebungen verwenden den klassischen Renderer.
 
-Im Tab **Comic Generator > Photo Story 1.3** pro Geschichte einen eigenen kurzen Titel wählen. Die ersten 20 Zeichen bestimmen den Ausgabeordner. Unterschiedliche Geschichten brauchen unterschiedliche Ordner.
+Im Tab **Comic Generator > Photo Story 1.4** pro Geschichte einen eigenen kurzen Titel wählen. Die ersten 20 Zeichen bestimmen den Ausgabeordner. Unterschiedliche Geschichten brauchen unterschiedliche Ordner.
 
 1. Layout und Profil wählen. Standard verwendet 1024 x 1024, 20 Steps, CFG 6. Die Profile setzen Größe, Steps, CFG, ADetailer und Hires.fix. Sampler und Scheduler bleiben wählbar.
 2. Globalen Bildstil und bis zu vier LoRAs einstellen. Jede Zeile hat eine Checkbox, ein Gewicht von -1 bis 2 in 0,05-Schritten und ein optionales Triggerwort. Nach Modellwechsel die Modellanzeige aktualisieren.

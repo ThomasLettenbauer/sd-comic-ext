@@ -1213,7 +1213,7 @@ def create_comic_tab():
 
         with gr.Tabs():
             from . import photo_story
-            with gr.Tab("Photo Story 1.3"):
+            with gr.Tab("Photo Story 1.4"):
                 wire_story = photo_story.build(LAYOUT_PANEL_COUNTS, SHOT_TYPES)
             # ── Comic sub-tab ─────────────────────────────────────────────
             with gr.Tab("Comic"):
