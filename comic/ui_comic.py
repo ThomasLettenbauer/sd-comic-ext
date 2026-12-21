@@ -1289,6 +1289,8 @@ def create_comic_tab():
                             with gr.Row():
                                 validate_btn = gr.Button("Validate & Preview")
                                 load_file_btn = gr.Button("Load Selected")
+                            from .cast_editor import build as build_cast_editor
+                            build_cast_editor(script_editor)
                             with gr.Row():
                                 save_dir_box = gr.Textbox(
                                     label="Save directory",

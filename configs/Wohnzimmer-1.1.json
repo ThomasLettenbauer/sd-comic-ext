@@ -1,0 +1,67 @@
+{
+  "title": "Wohnzimmer 1.1",
+  "characters": {},
+  "generation": {
+    "width": 1216,
+    "height": 832,
+    "steps": 30,
+    "cfg": 5,
+    "sampler": "Euler a",
+    "adetailer": false,
+    "latent_hires": false,
+    "base_positive": "Photorealistic candid photography, warm light, 35mm lens"
+  },
+  "comic_cast": {
+    "A": {
+      "name": "Martha",
+      "description": "Obese 70-year-old woman, short curly white hair",
+      "outfit": "red floral blouse, black skirt"
+    },
+    "B": {
+      "name": "Elisabeth",
+      "description": "Slim 70-year-old woman, straight brown hair",
+      "outfit": "green blouse, beige skirt"
+    }
+  },
+  "pages": [
+    {
+      "layout": "two_row",
+      "panels": [
+        {
+          "id": "p0101",
+          "shot": "full_body",
+          "scene": "cozy traditional living room",
+          "casting": {
+            "roles": [
+              {
+                "key": "A",
+                "action": "sitting in a plush armchair"
+              },
+              {
+                "key": "B",
+                "action": "standing beside the chair"
+              }
+            ],
+            "percent": 60,
+            "mode": "Attention"
+          }
+        },
+        {
+          "id": "p0102",
+          "shot": "full_body",
+          "scene": "cozy traditional living room",
+          "casting": {
+            "roles": [
+              {
+                "key": "A",
+                "action": "sitting in a plush armchair"
+              }
+            ],
+            "percent": 60,
+            "mode": "Attention"
+          }
+        }
+      ]
+    }
+  ]
+}

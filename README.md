@@ -39,3 +39,14 @@ Kein install.py, keine Paketänderungen durch den Installer. Vorhandene Paketkon
 Freistellung entfällt. Alte composite-Anforderungen nutzen reguläre Generierung. Separate Kommandozeilenprogramme nach comic_cli verschoben, damit A1111 sie nicht als WebUI-Skripte lädt.
 Optionale Movie- und externe Backend-Funktionen sind unverändert und können weitere Programme oder Server benötigen.
 Geprüft mit den enthaltenen Tests für Seitenaufbau und Beschriftung. Kein Live-Test mit A1111 oder GPU.
+
+## Figuren & Regional Prompter - 1.1
+
+Für zwei Figuren muss hako-mikan/sd-webui-regional-prompter im selben A1111 aktiviert sein (Matrix-Schnittstelle mit 20 Parametern). Die Checkbox im txt2img-Tab ist dafür nicht nötig. Für eine Figur ist die Erweiterung optional.
+
+- Im Comic-Tab configs/Wohnzimmer-1.1.json über Load Selected laden und Projekt einlesen. Alternativ bei leerem JSON-Editor Beispiel starten. p0101 zeigt beide Figuren bei 60:40 und p0102 nur A. Auflösung 1216 x 832. Für den ersten Test ADetailer deaktivieren und einen Kandidaten wählen.
+- Bei bestehenden Skripten die zwei Projektprofile A und B einmal eintragen. 1.0-Figuren bleiben separat erhalten. Die Namen sind Beschriftungen. Beschreibungen, Standardkleidung und optionale LoRA-Tags gelten projektweit. Allgemeine Angaben zu Stil und Licht in generation.base_positive belassen. Personen aus Szene und gemeinsamen Tags entfernen.
+- Panel wählen. Rechts - bedeutet Solo. Für zwei Figuren erzeugt der Generator automatisch den gemeinsamen Teil und zwei BREAK-Trenner. Rechts und links unterschiedliche Schlüssel verwenden. Regionale LoRAs benötigen Latent. Ein Minus im LoRA-Feld des Panels deaktiviert die jeweilige Standard-LoRA. Globale Stil-LoRAs können in generation.base_positive stehen.
+- Panel ins JSON übernehmen vor jedem Wechsel. Optional einen Vorlagennamen eingeben. Vorlagen enthalten Szene, Rollen, Aktionen, Kleidungsausnahmen, Modus und Aufteilung. Besetzung vom vorigen Panel behält die aktuelle Szene. Nach einem Projektwechsel erneut Projekt einlesen.
+- Save Script sichert das JSON auf Platte. Änderungen an einem globalen Profil betreffen alle Panels mit diesem Profil. Vorhandene Bilder bei Bedarf mit Only panels und deaktiviertem Skip existing panels neu rendern. 1.0-Zuordnung wiederherstellen entfernt die regionale Zuordnung für das aktuelle Panel, die bearbeitete Szene bleibt erhalten.
+- Der lokale Comic-Renderer unterstützt txt2img und img2img. Keine Änderung an Movie oder externen Backends. Automatische Tests simulieren Gradio-Callbacks und A1111. Keine GPU-Tests. Gesichtsidentität und perfekte Trennung sind modellabhängig.

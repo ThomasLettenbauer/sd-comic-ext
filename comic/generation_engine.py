@@ -89,7 +89,7 @@ def generate_txt2img(
 
     p = processing.StableDiffusionProcessingTxt2Img(
         sd_model=shared.sd_model,
-        prompt=prompt,
+        prompt=str(prompt),
         negative_prompt=negative_prompt,
         steps=steps,
         sampler_name=sampler_name,
@@ -109,6 +109,9 @@ def generate_txt2img(
         p.denoising_strength = denoising_strength
 
     # ADetailer via alwayson_scripts
+    from .regional import attach
+    attach(p, prompt, img=False)
+
     if enable_adetailer:
         _attach_adetailer(p, adetailer_settings)
 
@@ -170,7 +173,7 @@ def generate_img2img(
     p = processing.StableDiffusionProcessingImg2Img(
         sd_model=shared.sd_model,
         init_images=[init_image],
-        prompt=prompt,
+        prompt=str(prompt),
         negative_prompt=negative_prompt,
         steps=steps,
         sampler_name=sampler_name,
@@ -184,6 +187,9 @@ def generate_img2img(
         outpath_samples=output_dir,
         outpath_grids=output_dir,
     )
+
+    from .regional import attach
+    attach(p, prompt, img=True)
 
     if enable_adetailer:
         _attach_adetailer(p, adetailer_settings)

@@ -175,6 +175,9 @@ def build_panel_prompt(
     Order (no_char):    base_positive (stripped), scene, extra, no people tags
     """
     parts: List[str] = []
+    if character and "_cast" in character:
+        from .regional import compose
+        return compose(character["_cast"], panel, base_positive, shot_token)
     no_char = character is None
 
     if not no_char:

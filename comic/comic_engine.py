@@ -107,6 +107,8 @@ def resolve_panel_character(
 
     Returns None for no_character panels or when no character applies.
     """
+    if "casting" in panel:
+        return {"_cast": script["comic_cast"]}
     if panel.get("no_character", False):
         return None
 
@@ -427,7 +429,9 @@ def generate_panel(
         negative = f"{no_person}, {negative}" if negative else no_person
 
     # Log resolved character and prompt so multi-char issues are visible
-    if character is not None:
+    if hasattr(prompt, "regions"):
+        _log(f"  Regional Prompter - Columns {prompt.regions[0]} {prompt.regions[1]}")
+    elif character is not None:
         _log(f"  char: {character.get('lora', '?')} (w={character.get('weight', '?')})")
     else:
         _log(f"  char: none (background/no-character panel)")
@@ -591,7 +595,12 @@ def preview_script(script: Dict[str, Any], source_label: str = "") -> str:
             flags.append(f"scene={panel['scene_tag']}")
         # Show resolved character for multi-char scripts
         resolved_char = resolve_panel_character(script, panel)
-        if script.get("characters"):
+        if "casting" in panel:
+            cfg = panel["casting"]
+            flags.append("cast=" + "/".join(r["key"] for r in cfg["roles"]))
+            if len(cfg["roles"]) == 2:
+                flags.append(f"RP {cfg.get('mode', 'Attention')} {cfg.get('percent', 60)}% left")
+        elif script.get("characters"):
             char_key = panel.get("character")
             if resolved_char is not None:
                 flags.append(f"char={char_key}({resolved_char.get('lora', '?')})")
