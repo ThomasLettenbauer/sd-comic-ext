@@ -1,8 +1,12 @@
-# SD Comic Ext - Photo Story 1.4
+# SD Comic Ext - Photo Story 1.4.1
+
+## Neu in Version 1.4.1
+
+Regional Prompter und ADetailer übernehmen Steps, Sampler und Scheduler aus Photo Story. Die A1111-Konsole zeigt die Werte und CFG pro Panel an und warnt bei Abweichungen.
 
 ## Neu in Version 1.4
 
-Regional Prompter ist im Tab **Photo Story 1.4** integriert. Bestehende Drehbücher beginnen mit der Besetzung **Frei** und behalten ihre bisherigen Prompts.
+Regional Prompter ist im Tab **Photo Story 1.4.1** integriert. Bestehende Drehbücher beginnen mit der Besetzung **Frei** und behalten ihre bisherigen Prompts.
 
 1. Nur eine Kopie von sd-comic-ext im A1111-Ordner extensions aktiv lassen. Sicherungen außerhalb ablegen. Für zwei Figuren die Erweiterung [Regional Prompter](https://github.com/hako-mikan/sd-webui-regional-prompter) aktivieren. A1111 neu starten und das Browserfenster neu laden.
 2. Unter **Figuren A und B für alle Seiten** Aussehen und Standardkleidung eintragen. Im globalen Prompt Stil und Licht beschreiben.

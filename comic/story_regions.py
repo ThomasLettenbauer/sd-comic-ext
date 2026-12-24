@@ -64,6 +64,14 @@ def configure(p, panel, ad):
             raise ValueError("ADetailer fehlt. Bitte ausschalten oder anderes Profil wählen.")
         args.extend([None] * max(0, script.args_to - len(args)))
         args[script.args_from:script.args_from+3] = [True, False, {"ad_model": "face_yolov8n.pt"}]
+    # A1111 runs ScriptSampler.setup when script_args is assigned. Pass the
+    # story settings in its own slots so setup cannot restore UI defaults.
+    sampler = next((s for s in runner.alwayson_scripts if s.title() == "Sampler"), None)
+    if sampler is not None:
+        start, end = sampler.args_from, sampler.args_to
+        if end - start != 3 or len(args) < end:
+            raise ValueError("A1111 Sampler hat eine abweichende Schnittstelle. 3 Felder erwartet.")
+        args[start:end] = [p.steps, p.sampler_name, getattr(p, "scheduler", None) or "Automatic"]
     p.scripts = runner
     p.script_args = tuple(args)
 

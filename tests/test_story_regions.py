@@ -64,6 +64,30 @@ class StoryRegions(unittest.TestCase):
         self.assertFalse(q.script_args[1])
         self.assertTrue(q.script_args[21])
 
+    def test_sampler_setup_preserves_story_settings(self):
+        self.runner.inputs.extend(NS(value=v) for v in (20, "Euler a", "Automatic"))
+        self.runner.alwayson_scripts.append(NS(title=lambda: "Sampler", args_from=26, args_to=29))
+
+        class Processing:
+            @property
+            def script_args(self):
+                return self.args
+
+            @script_args.setter
+            def script_args(self, args):
+                self.args = args
+                # A1111 calls ScriptSampler.setup when script_args is assigned.
+                self.steps, self.sampler_name, self.scheduler = args[26:29]
+
+        for panel, ad in ((self.pair, False), (self.pair, True), (self.solo, True)):
+            with self.subTest(order=panel["cast_order"], ad=ad):
+                p = Processing()
+                expected = (8, "DPM++ SDE", "Karras")
+                p.steps, p.sampler_name, p.scheduler = expected
+                rp.configure(p, panel, ad)
+                self.assertEqual((p.steps, p.sampler_name, p.scheduler), expected)
+                self.assertEqual(p.script_args[26:29], expected)
+
     def test_missing(self):
         self.runner.alwayson_scripts.pop(0)
         with self.assertRaisesRegex(ValueError, "Regional Prompter fehlt"):
@@ -81,6 +105,7 @@ class StoryRegions(unittest.TestCase):
         self.assertEqual((p.script_args[7], p.script_args[12]), ("2,3", "Latent"))
 
     def test_renderer(self):
+        self.gen.update(steps=8, sampler="DPM++ SDE", scheduler="Karras", cfg=2.0)
         calls = []
         def process(p):
             calls.append(p)

@@ -1,5 +1,6 @@
-"""Photo Story 1.4 - page editing and local A1111 rendering."""
+"""Photo Story 1.4.1 - page editing and local A1111 rendering."""
 import hashlib
+import logging
 import json
 import re
 import secrets
@@ -168,7 +169,20 @@ def render(data, panel, seed):
     p = processing.StableDiffusionProcessingTxt2Img(**processing_args)
     try:
         regions.configure(p, panel, gen["adetailer"])
+        def log_sampling(stage):
+            actual = (p.steps, p.sampler_name, getattr(p, "scheduler", None) or "Automatic", p.cfg_scale)
+            expected = (gen["steps"], gen["sampler"], gen.get("scheduler") or "Automatic", gen["cfg"])
+            if actual != expected:
+                logging.getLogger(__name__).warning(
+                    "Photo Story %s %s: (Steps, Sampler, Scheduler, CFG) erwartet %s, erhalten %s",
+                    panel["id"], stage, expected, actual)
+            return actual
+
+        settings = log_sampling("vor Generierung")
+        print(f"[Photo Story] {panel['id']} Steps={settings[0]} Sampler={settings[1]} "
+              f"Scheduler={settings[2]} CFG={settings[3]}")
         result = processing.process_images(p)
+        log_sampling("nach Generierung")
         if shared.state.interrupted or not result.images:
             raise RuntimeError("Abgebrochen oder kein Bild erhalten")
         if regions.pair(panel) and not getattr(p, "extra_generation_params", {}).get("RP Active"):
