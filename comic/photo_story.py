@@ -1,5 +1,6 @@
-"""Photo Story 1.3 - page editing and local A1111 rendering."""
+"""Photo Story 1.4.1 - page editing and local A1111 rendering."""
 import hashlib
+import logging
 import json
 import re
 import secrets
@@ -7,6 +8,7 @@ import time
 import tempfile
 from pathlib import Path
 
+from . import story_regions as regions
 from . import assembler, comic_engine, generation_engine, story_progress
 from .prompt_builder import get_shot_token
 
@@ -49,7 +51,8 @@ def prompt(gen, panel):
         parts.extend([f"<lora:{name}:{weight:g}>", item["trigger"]])
     parts.extend([gen.get("base_positive"), panel.get("scene"),
                   panel.get("positive_extra"), get_shot_token(panel.get("shot", "medium"))])
-    return ", ".join(str(part).strip() for part in parts if part and str(part).strip())
+    common = ", ".join(str(part).strip() for part in parts if part and str(part).strip())
+    return regions.compose(common, gen, panel)
 
 
 def unpack(raw):
@@ -117,7 +120,7 @@ def remember(data, index, checkpoint):
 
 def recall():
     if not LAST_RUN.is_file():
-        raise ValueError("Noch kein Lauf mit Version 1.3 gespeichert.")
+        raise ValueError("Noch kein Lauf ab Version 1.3 gespeichert.")
     saved = json.loads(LAST_RUN.read_text(encoding="utf-8"))
     data, pos = saved["story"], saved["page"]
     if not 0 <= pos < len(data["pages"]):
@@ -146,19 +149,6 @@ def preview(data, panel):
     return image
 
 
-def attach_ad(p):
-    from modules import scripts
-    runner = scripts.scripts_txt2img
-    script = next((s for s in runner.alwayson_scripts if s.title().lower().startswith("adetailer")), None)
-    if script is None:
-        raise ValueError("ADetailer fehlt. Bitte ausschalten oder anderes Profil wählen.")
-    args = [0] + [getattr(c, "value", None) for c in runner.inputs[1:]]
-    args.extend([None] * max(0, script.args_to - len(args)))
-    args[script.args_from:script.args_from+3] = [True, False, {"ad_model": "face_yolov8n.pt"}]
-    p.scripts = runner
-    p.script_args = tuple(args)
-
-
 def render(data, panel, seed):
     from modules import processing, shared
     gen = data["generation"]
@@ -178,11 +168,25 @@ def render(data, panel, seed):
         outpath_samples=path, outpath_grids=path, **kwargs)
     p = processing.StableDiffusionProcessingTxt2Img(**processing_args)
     try:
-        if gen["adetailer"]:
-            attach_ad(p)
+        regions.configure(p, panel, gen["adetailer"])
+        def log_sampling(stage):
+            actual = (p.steps, p.sampler_name, getattr(p, "scheduler", None) or "Automatic", p.cfg_scale)
+            expected = (gen["steps"], gen["sampler"], gen.get("scheduler") or "Automatic", gen["cfg"])
+            if actual != expected:
+                logging.getLogger(__name__).warning(
+                    "Photo Story %s %s: (Steps, Sampler, Scheduler, CFG) erwartet %s, erhalten %s",
+                    panel["id"], stage, expected, actual)
+            return actual
+
+        settings = log_sampling("vor Generierung")
+        print(f"[Photo Story] {panel['id']} Steps={settings[0]} Sampler={settings[1]} "
+              f"Scheduler={settings[2]} CFG={settings[3]}")
         result = processing.process_images(p)
+        log_sampling("nach Generierung")
         if shared.state.interrupted or not result.images:
             raise RuntimeError("Abgebrochen oder kein Bild erhalten")
+        if regions.pair(panel) and not getattr(p, "extra_generation_params", {}).get("RP Active"):
+            raise RuntimeError("Regional Prompter hat die Aktivierung nicht bestätigt. A1111-Log prüfen.")
         image = result.images[getattr(result, "index_of_first_image", 0)]
         files = generation_engine._save_images([image], path,
             f"{time.time_ns()}_{tag}_{panel['id']}", info_text=result.info)
@@ -203,6 +207,10 @@ def generate(data, index, target, reroll, progress):
     for p in jobs:
         if not re.fullmatch(r"[\w-]+", p.get("id", "")) or not p.get("scene", "").strip():
             raise ValueError(f"Panel {p.get('id')}: Scene oder gültige ID fehlt")
+        try:
+            prompt(data["generation"], p)
+        except ValueError as exc:
+            raise ValueError(f"{p['id']} - {exc}") from exc
     checkpoint, _, _, available = options()
     for item in data["generation"]["loras"]:
         if item["enabled"] and item["name"] and item["name"] not in available:
@@ -261,6 +269,39 @@ def page_values(data, index):
     return values
 
 
+def story_values(data, index):
+    values = page_values(data, index)
+    gen = data.get("generation", {})
+    values.extend(gen.get(k, "") for k in regions.PROFILES)
+    panels = data["pages"][index]["panels"]
+    for i in range(4):
+        panel = panels[i] if i < len(panels) else {}
+        values.extend(panel.get(k, v) for k, v in zip(regions.KEYS, regions.DEFAULT))
+    return values
+
+
+def sync_story(data, index, values, layouts, new=False):
+    split = 11 + 4*SLOTS
+    end = split + 4*len(FIELDS)
+    base = list(values[:end])
+    if new:
+        base[split:] = list(DEFAULTS)*4
+    sync(data, index, base, layouts)
+    data["generation"].update(zip(regions.PROFILES, values[end:]))
+    start = end + len(regions.PROFILES)
+    for i, panel in enumerate(data["pages"][index]["panels"]):
+        offset = start + i*len(regions.KEYS)
+        panel.update(zip(regions.KEYS, regions.DEFAULT if new else values[offset:]))
+    return data
+
+
+def preview_prompt(gen, panel):
+    try:
+        return prompt(gen, panel)
+    except (KeyError, ValueError) as exc:
+        return f"{panel.get('id', '?')} - {exc}"
+
+
 def build(layouts, shots):
     import gradio as gr
     model, samplers, schedulers, names = options()
@@ -275,6 +316,8 @@ def build(layouts, shots):
         checkpoint = gr.Textbox(label="Checkpoint aus A1111", value=model, interactive=False)
         refresh = gr.Button("Modell und LoRAs aktualisieren")
     style = gr.Textbox(label="Globaler positiver Prompt", lines=2, placeholder="photorealistic, natural light")
+    profiles = regions.profile_ui(gr)
+    region_fields = []
     with gr.Accordion("Generierung", open=True):
         with gr.Row():
             presets = {k: gr.Button(k) for k in PROFILES}
@@ -329,7 +372,8 @@ def build(layouts, shots):
             groups.append(group)
             with gr.Row():
                 with gr.Column(scale=3):
-                    scene = gr.Textbox(label="Scene", lines=3)
+                    scene = gr.Textbox(label="Scene | gemeinsame Szene", lines=3)
+                    region_fields.append(regions.panel_ui(gr, region_fields[-1] if region_fields else None))
                     with gr.Row():
                         shot = gr.Dropdown(shots, value="medium", label="Shot type", interactive=True)
                         seed = gr.Number(label="Seed (-1 = Zufall)", value=-1, precision=0)
@@ -353,6 +397,9 @@ def build(layouts, shots):
                 with gr.Column(scale=2):
                     gr.HTML("<span></span>", elem_id=f"ps_meter_{i+1}")
                     images.append(gr.Image(label=f"Bild {i+1}", type="pil", interactive=False, height=320))
+    fields.extend(profiles)
+    for controls in region_fields:
+        fields.extend(controls)
     def visibility(key):
         return [gr.update(visible=i < layouts.get(key, 1)) for i in range(4)]
     layout.change(visibility, inputs=[layout], outputs=groups, queue=False)
@@ -391,13 +438,12 @@ def build(layouts, shots):
                     elif kind != "restore":
                         if (last and last != digest(raw)) or (not last and data["pages"]):
                             raise ValueError("Zuerst 'Aus Comic laden' wählen.")
-                        data = sync(data, pos, values, layouts)
-                        data["photo_story"] = "1.3"
+                        data = sync_story(data, pos, values, layouts)
+                        data["photo_story"] = "1.4"
                     gallery = [] if kind == "restore" else gr.update()
                     if kind == "new":
                         pos = len(data["pages"])
-                        fresh = list(values[:-4*len(FIELDS)]) + list(DEFAULTS)*4
-                        sync(data, pos, fresh, layouts)
+                        sync_story(data, pos, values, layouts, new=True)
                     elif kind in ("next", "prev"):
                         pos = min(max(pos + (1 if kind == "next" else -1), 0), len(data["pages"])-1)
                     elif kind == "render":
@@ -413,10 +459,10 @@ def build(layouts, shots):
                     if layouts.get(page["layout"]) != len(page["panels"]):
                         raise ValueError("Seitenlayout passt nicht zur Panelzahl.")
                     pics = [preview(data, p) for p in page["panels"]]
-                    texts = [prompt(data.get("generation", {}), p) for p in page["panels"]]
+                    texts = [preview_prompt(data.get("generation", {}), p) for p in page["panels"]]
                     text = json.dumps(data, ensure_ascii=False, indent=2)
                     return [text, pos,
-                            f"{pos+1} / {len(data['pages'])}", *page_values(data, pos),
+                            f"{pos+1} / {len(data['pages'])}", *story_values(data, pos),
                             *pics, *([None]*(4-len(pics))), message, gallery,
                             "\n\n".join(texts), options()[0], digest(text)]
                 except Exception as exc:
@@ -435,7 +481,7 @@ def build(layouts, shots):
         def ready(raw, pos, *values):
             result = [gr.update() for _ in images]
             try:
-                data = sync(unpack(raw), pos, values, layouts)
+                data = sync_story(unpack(raw), pos, values, layouts)
                 for i, panel in enumerate(data["pages"][pos]["panels"]):
                     image = preview(data, panel)
                     if image is not None:
